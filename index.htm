@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CIE - CAP11</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Fredoka', sans-serif;
+            background: linear-gradient(to bottom, #1e3a8a, #3b82f6);
+            touch-action: manipulation;
+            /* Otimizado para rolagem em PC, mantendo o comportamento em mobile */
+            overflow: auto;
+        }
+        .option-button {
+            transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+        }
+        .option-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+        .option-button:active {
+            transform: scale(0.98);
+        }
+        #feedback {
+            transition: opacity 0.5s ease-in-out, transform 0.5s ease-in-out;
+        }
+        .screen {
+            min-height: 100vh;
+            width: 100%;
+            padding: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .video-container { 
+            position: relative; 
+            padding-bottom: 56.25%; 
+            height: 0; 
+            overflow: hidden; 
+            max-width: 100%; 
+            background: #000; 
+            border-radius: 1rem; 
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2); 
+        }
+        .video-container iframe { 
+            position: absolute; 
+            top: 0; 
+            left: 0; 
+            width: 100%; 
+            height: 100%; 
+        }
+        .loader {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #3498db;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .heart {
+            color: red;
+            font-size: 2rem;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center">
+
+    <!-- Tela de Login / Cadastro -->
+    <div id="login-screen" class="screen">
+        <div class="bg-white/70 p-6 sm:p-8 rounded-2xl shadow-xl max-w-md w-full text-center">
+            <div id="login-form">
+                <h1 class="text-3xl sm:text-4xl font-bold text-sky-800">Acessar Jogo</h1>
+                <p class="text-lg text-sky-700 mt-4">Digite seu código e senha para entrar. Se for seu primeiro acesso, crie um código e clique em "Entrar".</p>
+                <input type="text" id="login-code" placeholder="Seu código (Ex.: 36123.16)" class="mt-8 w-full text-xl p-3 rounded-xl border-4 border-sky-300">
+                <input type="password" id="login-password" placeholder="Sua senha" class="mt-4 w-full text-xl p-3 rounded-xl border-4 border-sky-300">
+                <button id="login-button" class="mt-6 w-full bg-blue-500 text-white text-2xl font-bold py-3 rounded-xl shadow-lg hover:bg-blue-600 transition flex items-center justify-center">
+                    <span class="button-text">Entrar</span>
+                    <div class="loader hidden ml-3"></div>
+                </button>
+                <p id="login-message" class="text-red-500 mt-4 h-5"></p>
+                <div class="flex space-x-2 mt-2">
+                    <button id="go-to-register" class="w-1/2 text-sky-600 hover:underline">Não tenho cadastro</button>
+                    <button id="view-ranking-button" class="w-1/2 text-sky-600 hover:underline">Ver Ranking</button>
+                </div>
+            </div>
+            <div id="register-form" class="hidden">
+                <h1 class="text-3xl sm:text-4xl font-bold text-sky-800">Criar Cadastro</h1>
+                <p class="text-lg text-sky-700 mt-4">Preencha seus dados para criar um acesso.</p>
+                <input type="text" id="register-name" placeholder="Nome Completo" class="mt-8 w-full text-xl p-3 rounded-xl border-4 border-sky-300">
+                <select id="register-class" class="mt-4 w-full text-xl p-3 rounded-xl border-4 border-sky-300 bg-white">
+                    <option value="">Selecione sua turma</option>
+                    <option value="5º Ano A">5º Ano A</option>
+                    <option value="5º Ano B">5º Ano B</option>
+                </select>
+                <input type="text" id="register-code" placeholder="Crie um código de acesso" class="mt-4 w-full text-xl p-3 rounded-xl border-4 border-sky-300">
+                <input type="password" id="register-password" placeholder="Crie uma senha" class="mt-4 w-full text-xl p-3 rounded-xl border-4 border-sky-300">
+                <button id="register-button" class="mt-6 w-full bg-green-500 text-white text-2xl font-bold py-3 rounded-xl shadow-lg hover:bg-green-600 transition flex items-center justify-center">
+                    <span class="button-text">Cadastrar e Entrar</span>
+                    <div class="loader hidden ml-3"></div>
+                </button>
+                <p id="register-message" class="text-red-500 mt-4 h-5"></p>
+                <button id="back-to-login" class="mt-2 text-sky-600 hover:underline">Já tenho cadastro</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tela do Vídeo -->
+    <div id="video-screen" class="screen hidden">
+        <div class="bg-white/70 p-6 sm:p-8 rounded-2xl shadow-xl max-w-3xl w-full text-center">
+            <h2 class="text-2xl sm:text-3xl md:text-4xl font-bold text-sky-800">Vamos aprender!</h2>
+            <p class="text-base sm:text-lg text-sky-700 mt-2 mb-2">Assista ao vídeo para revisar e ganhar até 1000 pontos!</p>
+            <div class="mb-4 bg-white/50 rounded-full px-6 py-2 inline-block">
+                <span class="text-2xl font-semibold text-sky-800">Pontos: <span class="score-display">0</span></span>
+            </div>
+            <div class="video-container">
+                <div id="player"></div>
+            </div>
+            <button id="continue-btn" class="mt-8 w-full bg-green-500 text-white text-2xl sm:text-3xl font-bold py-3 sm:py-4 rounded-xl shadow-lg transition transform hover:scale-105 opacity-50 cursor-not-allowed" disabled>
+                Ir para o Jogo!
+            </button>
+            <button id="skip-video-btn" class="mt-2 text-gray-500 hover:text-gray-700 hover:underline">Pular vídeo (não ganha pontos)</button>
+        </div>
+    </div>
+
+    <!-- Tela do Jogo (Quiz) -->
+    <div id="game-screen" class="screen hidden flex-col">
+        <header class="text-center mb-4 sm:mb-8 w-full max-w-4xl">
+            <div class="flex justify-between items-center w-full">
+                <div id="lives-container" class="flex space-x-1"></div>
+                <div class="bg-white/50 rounded-full px-4 sm:px-6 py-2">
+                    <span class="text-xl sm:text-2xl font-semibold text-sky-800">Tempo: <span id="timer-display">02:30</span></span>
+                </div>
+                <div class="bg-white/50 rounded-full px-4 sm:px-6 py-2">
+                    <span class="text-xl sm:text-2xl font-semibold text-sky-800">Pontos: <span class="score-display">0</span></span>
+                </div>
+            </div>
+            <h1 class="text-3xl sm:text-4xl md:text-5xl font-bold text-white mt-4" style="text-shadow: 2px 2px 4px rgba(0,0,0,0.2);">
+                CIE - CAP11
+            </h1>
+             <p class="text-lg sm:text-xl text-white mt-2">Olá, <span id="player-firstname"></span>! Escolha a resposta certa.</p>
+        </header>
+        <main class="w-full bg-white/70 p-6 sm:p-8 rounded-2xl shadow-xl text-center max-w-4xl">
+            <div id="question-container" class="mb-6 sm:mb-8 text-xl sm:text-2xl md:text-3xl font-semibold text-sky-800 min-h-[6rem] flex items-center justify-center">
+                <!-- A pergunta aparecerá aqui -->
+            </div>
+            <div id="options-container" class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+                <!-- As opções aparecerão aqui -->
+            </div>
+        </main>
+    </div>
+
+    <!-- Tela Final (Game Over) -->
+    <div id="end-screen" class="screen hidden">
+        <div class="bg-white/70 p-6 sm:p-8 rounded-2xl shadow-xl max-w-3xl w-full text-center my-8">
+            <div id="end-screen-content">
+                <h1 class="text-3xl sm:text-4xl font-bold text-sky-800">Fim de Jogo!</h1>
+                <p id="final-message" class="text-lg text-sky-800 mt-4 font-semibold"></p>
+                <p id="bonus-message" class="text-lg text-green-600 mt-2 font-semibold"></p>
+                <div class="flex justify-around items-center my-6 text-sky-700">
+                    <div class="text-xl"><strong>Pontos:</strong> <span id="final-score">0</span></div>
+                    <div class="text-xl"><strong>Tempo:</strong> <span id="final-time">0s</span></div>
+                </div>
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-bold text-sky-800 mt-6 mb-4">Ranking (Top 100)</h2>
+            <div class="overflow-y-auto h-64 bg-white/50 rounded-lg">
+                <table class="w-full text-left">
+                    <thead class="bg-sky-200 sticky top-0">
+                        <tr>
+                            <th class="p-2">#</th>
+                            <th class="p-2">Nome</th>
+                            <th class="p-2">Pontos</th>
+                            <th class="p-2">Turma</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ranking-body">
+                        <tr><td colspan="4" class="p-8 text-center"><div class="loader mx-auto"></div></td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <button id="play-again-button" class="mt-8 w-full bg-yellow-500 text-white text-2xl sm:text-3xl font-bold py-3 rounded-xl shadow-lg hover:bg-yellow-600 transition">
+                Jogar Novamente
+            </button>
+            <button id="back-from-ranking-button" class="mt-8 w-full bg-gray-500 text-white text-2xl sm:text-3xl font-bold py-3 rounded-xl shadow-lg hover:bg-gray-600 transition hidden">
+                Voltar
+            </button>
+        </div>
+    </div>
+
+    <div id="feedback" class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 p-6 sm:p-8 rounded-2xl text-white text-2xl font-bold shadow-2xl opacity-0 pointer-events-none w-11/12 max-w-sm text-center"></div>
+    
+    <script src="https://www.youtube.com/iframe_api"></script>
+    <script>
+        const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyvzdtou17UCu8lmOFg9fxVEaLg1FnWcvexCYUZzqNLcUhiE6mZW_OkxeeI874AXZRT/exec';
+        const NOME_DESTE_JOGO = "CIE - CAP11";
+
+        // --- ELEMENTOS DO DOM ---
+        const loginScreen = document.getElementById('login-screen');
+        const videoScreen = document.getElementById('video-screen');
+        const gameScreen = document.getElementById('game-screen');
+        const endScreen = document.getElementById('end-screen');
+        const continueBtn = document.getElementById('continue-btn');
+        const skipVideoBtn = document.getElementById('skip-video-btn');
+        const loginForm = document.getElementById('login-form');
+        const loginCodeInput = document.getElementById('login-code');
+        const loginPasswordInput = document.getElementById('login-password');
+        const loginButton = document.getElementById('login-button');
+        const loginMessage = document.getElementById('login-message');
+        const goToRegisterButton = document.getElementById('go-to-register');
+        const registerForm = document.getElementById('register-form');
+        const registerNameInput = document.getElementById('register-name');
+        const registerClassInput = document.getElementById('register-class');
+        const registerCodeInput = document.getElementById('register-code');
+        const registerPasswordInput = document.getElementById('register-password');
+        const registerButton = document.getElementById('register-button');
+        const registerMessage = document.getElementById('register-message');
+        const backToLoginButton = document.getElementById('back-to-login');
+        const livesContainer = document.getElementById('lives-container');
+        const playerFirstNameEl = document.getElementById('player-firstname');
+        const finalMessageEl = document.getElementById('final-message');
+        const viewRankingButton = document.getElementById('view-ranking-button');
+        const backFromRankingButton = document.getElementById('back-from-ranking-button');
+        const playAgainButton = document.getElementById('play-again-button');
+        const endScreenContent = document.getElementById('end-screen-content');
+        const questionContainer = document.getElementById('question-container');
+        const optionsContainer = document.getElementById('options-container');
+        const feedbackEl = document.getElementById('feedback');
+        const timerDisplay = document.getElementById('timer-display');
+        const bonusMessageEl = document.getElementById('bonus-message');
+
+        // --- ESTADO DO JOGO ---
+        let score = 0;
+        let lives = 5;
+        let startTime;
+        let loggedInUser = null;
+        let videoPointsInvalidated = false;
+        let currentQuestionIndex = 0;
+        let shuffledQuestions = [];
+        let timerInterval = null;
+        let isFeedbackVisible = false; // Flag para pausar o timer
+
+        // --- BANCO DE PERGUNTAS COM EXPLICAÇÕES E PONTOS ---
+        const questions = [
+            { question: "Onde começa a incrível jornada dos alimentos no nosso corpo?", options: ["No estômago.", "No intestino grosso.", "Na boca.", "No esôfago.", "No coração."], answer: "Na boca.", explanation: "Correto! A boca é o ponto de partida onde a comida é mastigada e preparada para a digestão.", points: 10 },
+            { question: "O que é digestão?", options: ["É o processo de fazer exercícios físicos.", "É quando o corpo produz energia para dormir.", "É o processo em que o alimento é quebrado em pequenas partículas que podem ser absorvidas pelo seu corpo.", "É o ato de engolir a comida rapidamente.", "É quando os dentes cortam os alimentos."], answer: "É o processo em que o alimento é quebrado em pequenas partículas que podem ser absorvidas pelo seu corpo.", explanation: "Correto! A digestão transforma os alimentos em partes minúsculas que nosso corpo pode usar.", points: 10 },
+            { question: "Qual é o principal trabalho dos seus dentes na digestão?", options: ["Produzir saliva.", "Empurrar o alimento para o esôfago.", "Perfurar, macerar, cortar e triturar os alimentos.", "Absorver os nutrientes.", "Produzir ácido digestivo."], answer: "Perfurar, macerar, cortar e triturar os alimentos.", explanation: "Correto! Os dentes são como ferramentas que quebram a comida em pedaços menores, facilitando a digestão.", points: 10 },
+            { question: "Além de umedecer o alimento, qual é a outra função importante da saliva na boca?", options: ["Fazer o alimento flutuar.", "Iniciar a digestão química com substâncias chamadas enzimas.", "Absorver as gorduras dos alimentos.", "Enviar o alimento diretamente para o intestino grosso.", "Ajudar os dentes a crescerem."], answer: "Iniciar a digestão química com substâncias chamadas enzimas.", explanation: "Correto! As enzimas da saliva começam a quebrar quimicamente a comida logo na boca.", points: 10 },
+            { question: "Depois da boca, para onde a língua empurra o alimento antes de chegar ao estômago?", options: ["Para o intestino delgado.", "Para a faringe e, em seguida, para um tubo chamado esôfago.", "Para o pâncreas.", "Para o fígado.", "Para a corrente sanguínea."], answer: "Para a faringe e, em seguida, para um tubo chamado esôfago.", explanation: "Correto! A língua empurra o alimento para a faringe, e então ele segue pelo esôfago até o estômago.", points: 10 },
+            { question: "Como o esôfago e outras partes do tubo digestório movimentam o alimento para que ele siga em frente?", options: ["Por meio de saltos rápidos.", "Por meio de movimentos peristálticos, que são contrações e relaxamentos dos músculos.", "Por meio da força da gravidade.", "Por meio de pequenas pás que empurram a comida.", "Por meio de substâncias químicas que dissolvem o alimento."], answer: "Por meio de movimentos peristálticos, que são contrações e relaxamentos dos músculos.", explanation: "Correto! Esses movimentos, como ondas, empurram a comida pelo tubo digestório.", points: 10 },
+            { question: "No estômago, o que acontece com o alimento, além da ação das enzimas?", options: ["Ele é resfriado para conservar.", "Ele é misturado com um ácido digestivo.", "Ele é transformado em fibras para ser eliminado.", "Ele é transportado diretamente para as células.", "Ele é transformado em água para o corpo."], answer: "Ele é misturado com um ácido digestivo.", explanation: "Correto! O ácido gástrico e as enzimas do estômago continuam a quebrar quimicamente o alimento.", points: 10 },
+            { question: "O que são nutrientes e para que eles servem?", options: ["São as partes duras dos alimentos que não conseguimos digerir.", "São as pequenas partículas de alimento que dão energia e mantêm nosso corpo saudável.", "São os microrganismos que vivem no intestino.", "São os movimentos que empurram o alimento.", "São as substâncias que causam as cáries nos dentes."], answer: "São as pequenas partículas de alimento que dão energia e mantêm nosso corpo saudável.", explanation: "Correto! Nutrientes como carboidratos, proteínas, gorduras e vitaminas são essenciais para o funcionamento do nosso corpo.", points: 10 },
+            { question: "Qual tipo de nutriente podemos obter de alimentos como queijos, arroz, carne e vegetais?", options: ["Apenas vitaminas.", "Apenas água.", "Gorduras, carboidratos, proteínas e vitaminas.", "Apenas fibras.", "Ácido gástrico."], answer: "Gorduras, carboidratos, proteínas e vitaminas.", explanation: "Correto! Queijos (gorduras), arroz (carboidratos), carne (proteínas) e vegetais (vitaminas) fornecem diferentes tipos de nutrientes.", points: 10 },
+            { question: "Onde os nutrientes são absorvidos para a corrente sanguínea?", options: ["No estômago.", "Na boca.", "Nos intestinos.", "No esôfago.", "No fígado."], answer: "Nos intestinos.", explanation: "Correto! Principalmente no intestino delgado, os nutrientes são absorvidos e levados pelo sangue para todo o corpo.", points: 10 },
+            { question: "Qual é o papel do sistema circulatório depois que os nutrientes são absorvidos?", options: ["Produzir mais enzimas digestivas.", "Transportar os nutrientes por todo o corpo.", "Eliminar o que não foi digerido.", "Quebrar os alimentos em pedaços ainda menores.", "Ajudar na mastigação dos alimentos."], answer: "Transportar os nutrientes por todo o corpo.", explanation: "Correto! O sangue leva os nutrientes para todas as células do corpo, dando energia e saúde.", points: 20 },
+            { question: "O que acontece com tudo o que não pode ser digerido pelo corpo?", options: ["É armazenado no fígado.", "É transformado em energia extra.", "Sai do nosso corpo.", "Volta para o estômago.", "É absorvido pela pele."], answer: "Sai do nosso corpo.", explanation: "Correto! O que o corpo não consegue usar é eliminado como fezes, para nos manter limpos e saudáveis.", points: 20 },
+            { question: "Por que nosso corpo precisa de energia, mesmo quando estamos dormindo?", options: ["Para que possamos conversar com os amigos.", "Porque nosso organismo consome energia para manter suas funções vitais, como respirar e o coração bater.", "Para poder guardar os alimentos que comemos.", "Para sentir fome e nos avisar que precisamos comer.", "Para movimentar os alimentos de volta ao esôfago."], answer: "Porque nosso organismo consome energia para manter suas funções vitais, como respirar e o coração bater.", explanation: "Correto! Mesmo em repouso, o corpo trabalha para nos manter vivos e saudáveis, e isso gasta energia.", points: 20 },
+            { question: "Quando uma pessoa sente fraqueza depois de muitas horas sem se alimentar ou após uma atividade física intensa, o que isso indica?", options: ["Que ela precisa beber mais água.", "Que seu corpo está com pouca energia.", "Que ela comeu demais.", "Que seu sistema respiratório está funcionando muito bem.", "Que ela precisa dormir mais."], answer: "Que seu corpo está com pouca energia.", explanation: "Correto! A falta de alimento impede que o corpo obtenha os nutrientes necessários para produzir energia, levando à fraqueza.", points: 20 },
+            { question: "No nosso corpo, o que é um 'sistema'?", options: ["É um único órgão muito grande.", "É um conjunto de órgãos que trabalham juntos para uma função específica.", "É o lugar onde a comida é guardada.", "É a parte do corpo que só se movimenta.", "É o nome dado a um músculo do corpo."], answer: "É um conjunto de órgãos que trabalham juntos para uma função específica.", explanation: "Correto! Por exemplo, o sistema digestório tem vários órgãos que juntos digerem a comida.", points: 20 },
+            { question: "Qual é a principal função do sistema digestório?", options: ["Fazer o corpo dormir bem.", "Transformar os alimentos em nutrientes, possibilitando a absorção de energia para o organismo.", "Bombear o sangue para todo o corpo.", "Ajudar a respirar.", "Deixar os dentes brancos e fortes."], answer: "Transformar os alimentos em nutrientes, possibilitando a absorção de energia para o organismo.", explanation: "Correto! É isso que o sistema digestório faz para nos manter vivos e ativos.", points: 20 },
+            { question: "Para o corpo estar bem nutrido e ter energia, o que precisamos fazer?", options: ["Ficar sem comer por muitas horas.", "Consumir alimentos saudáveis que forneçam os nutrientes necessários.", "Beber apenas água e nada mais.", "Comer apenas doces e frituras.", "Fazer exercícios o dia inteiro sem parar."], answer: "Consumir alimentos saudáveis que forneçam os nutrientes necessários.", explanation: "Correto! Comer alimentos bons e variados é essencial para o nosso corpo funcionar bem.", points: 20 },
+            { question: "Os órgãos do nosso corpo trabalham de forma integrada. O que isso significa?", options: ["Que cada órgão trabalha sozinho, sem precisar dos outros.", "Que todos os órgãos se misturam e viram um só.", "Que cada órgão contribui para o bom funcionamento de todos os outros.", "Que eles só funcionam quando estamos acordados.", "Que eles apenas armazenam alimentos."], answer: "Que cada órgão contribui para o bom funcionamento de todos os outros.", explanation: "Correto! Eles formam uma equipe, onde um ajuda o outro para o corpo inteiro funcionar bem.", points: 20 },
+            { question: "Além de transportar os nutrientes absorvidos pelos intestinos, o que o sangue também transporta para todo o organismo, com a ajuda do sistema respiratório?", options: ["Gás carbônico.", "Ácido gástrico.", "Gás oxigênio.", "Bolo alimentar.", "Placa bacteriana."], answer: "Gás oxigênio.", explanation: "Correto! O sistema respiratório capta oxigênio do ar, e o sangue o leva para todas as células do corpo para que elas produzam energia.", points: 20 },
+            { question: "Qual o comprimento aproximado do tubo digestório de um ser humano adulto se ele fosse esticado?", options: ["Cerca de 1 metro.", "Cerca de 3 metros.", "Quase 9 metros de comprimento.", "Apenas alguns centímetros.", "O mesmo que a altura de um prédio de 10 andares."], answer: "Quase 9 metros de comprimento.", explanation: "Correto! É um tubo muito longo, que dá muitas voltas dentro do corpo, comparável à altura de um prédio de 3 andares.", points: 20 },
+            { question: "Embora o tubo digestório seja contínuo, ele apresenta regiões com formas diferentes. Por que isso acontece?", options: ["Para que ele possa caber dentro do corpo.", "Porque cada região é especializada em uma etapa diferente do processo de digestão.", "Para que a comida possa voltar facilmente.", "Para que os microrganismos possam se esconder.", "Para que a água seja absorvida em todas as partes."], answer: "Porque cada região é especializada em uma etapa diferente do processo de digestão.", explanation: "Correto! Cada parte, como a boca, o estômago ou o intestino, tem um formato e função específicos para digerir a comida.", points: 30 },
+            { question: "Qual é a função da saliva, além de umedecer o alimento?", options: ["Quebrar as gorduras em pedaços menores.", "Transformar o alimento em um bolo alimentar e iniciar a digestão química.", "Transportar nutrientes para o sangue.", "Proteger os dentes de cáries.", "Produzir o ácido gástrico."], answer: "Transformar o alimento em um bolo alimentar e iniciar a digestão química.", explanation: "Correto! A saliva, com suas enzimas, facilita a deglutição e começa a quebra química da comida.", points: 30 },
+            { question: "O que significa 'deglutição'?", options: ["O ato de mastigar a comida.", "O processo que conduz alimentos e líquidos da boca ao estômago; o ato de engolir.", "A absorção dos nutrientes no intestino.", "A eliminação do que não foi digerido.", "A mistura do alimento com o suco gástrico."], answer: "O processo que conduz alimentos e líquidos da boca ao estômago; o ato de engolir.", explanation: "Correto! É o momento em que a comida passa da boca para o esôfago.", points: 30 },
+            { question: "Os dentes definitivos de um adulto, que geralmente são 32, cumprem funções até o fim da vida. O que isso nos ensina sobre cuidar deles?", options: ["Que não precisamos nos preocupar, pois eles são para sempre.", "Que devemos comer muitos doces para fortalecê-los.", "Que é muito importante cuidar da higiene bucal para mantê-los saudáveis e evitar problemas.", "Que eles só servem para morder coisas duras.", "Que podemos usar a boca para abrir embalagens."], answer: "Que é muito importante cuidar da higiene bucal para mantê-los saudáveis e evitar problemas.", explanation: "Correto! Como eles duram a vida toda, a higiene diária e visitas ao dentista são fundamentais para preservá-los.", points: 30 },
+            { question: "Qual parte do dente, que é a coroa, é protegida por uma estrutura muito resistente?", options: ["A raiz.", "O nervo.", "O esmalte.", "A gengiva.", "A placa bacteriana."], answer: "O esmalte.", explanation: "Correto! O esmalte é a camada mais externa e dura que protege o dente de cáries e desgastes.", points: 30 },
+            { question: "Como as cáries se formam nos dentes, de acordo com as fontes?", options: ["Pelo uso excessivo de escova de dente.", "Porque restos de comida servem de alimento para bactérias na boca, que produzem uma substância que destrói o esmalte dentário.", "Por beber muita água.", "Por comer apenas frutas e vegetais.", "Por visitar o dentista regularmente."], answer: "Porque restos de comida servem de alimento para bactérias na boca, que produzem uma substância que destrói o esmalte dentário.", explanation: "Correto! A má higiene bucal permite que as bactérias se desenvolvam e prejudiquem os dentes.", points: 30 },
+            { question: "Quais instrumentos são essenciais para remover e evitar a placa bacteriana e prevenir cáries?", options: ["Apenas o suco gástrico.", "Escova de dente, creme dental e fio dental.", "Apenas a língua e a saliva.", "O bicarbonato de sódio.", "Somente a visita ao dentista."], answer: "Escova de dente, creme dental e fio dental.", explanation: "Correto! Usar esses itens diariamente é a melhor forma de cuidar dos dentes e manter um sorriso saudável.", points: 30 },
+            { question: "Quais são as quatro etapas principais do processamento de alimentos ao longo do tubo digestório?", options: ["Correr, pular, nadar e dormir.", "Deglutição, Mastigação, Absorção e Eliminação.", "Ingestão, Digestão, Absorção e Eliminação.", "Crescimento, Alimentação, Descanso e Brincadeira.", "Cozinhar, Temperar, Servir e Comer."], answer: "Ingestão, Digestão, Absorção e Eliminação.", explanation: "Correto! Essas são as fases que a comida passa, desde que entra na boca até sair do corpo.", points: 30 },
+            { question: "Na etapa da ingestão, o que acontece com o alimento?", options: ["Ele é absorvido pela corrente sanguínea.", "Ele é mastigado, umedecido pela saliva e deglutido (engolido).", "Ele é transformado em um caldo pastoso no estômago.", "Ele é eliminado do corpo.", "Ele é misturado com a bile e suco pancreático."], answer: "Ele é mastigado, umedecido pela saliva e deglutido (engolido).", explanation: "Correto! Essa é a primeira parte da jornada da comida, preparando-a para as próximas etapas no sistema digestório.", points: 30 },
+            { question: "Onde os movimentos peristálticos acontecem, além do esôfago?", options: ["Apenas na boca.", "Apenas no estômago.", "Em outras partes do tubo digestório, como o estômago e os intestinos.", "Apenas no coração.", "Apenas no fígado e pâncreas."], answer: "Em outras partes do tubo digestório, como o estômago e os intestinos.", explanation: "Correto! Esses movimentos musculares são essenciais para empurrar o alimento por todo o caminho da digestão.", points: 30 },
+            { question: "No estômago, o bolo alimentar é transformado em que tipo de substância na presença do ácido gástrico?", options: ["Um pedaço de pão.", "Um caldo pastoso.", "Água pura.", "Fibras alimentares.", "Suco de frutas."], answer: "Um caldo pastoso.", explanation: "Correto! O estômago mistura e quebra ainda mais o alimento, deixando-o com essa consistência para seguir para os intestinos.", points: 40 },
+            { question: "Qual a principal diferença entre a digestão mecânica e a digestão química?", options: ["A digestão mecânica acontece no estômago, e a química, na boca.", "A digestão mecânica usa enzimas, e a química, os dentes.", "A digestão mecânica quebra o alimento em pedaços menores, enquanto a digestão química transforma as substâncias do alimento em novas substâncias.", "A digestão mecânica serve para absorver nutrientes, e a química, para eliminá-los.", "A digestão mecânica só acontece quando estamos dormindo."], answer: "A digestão mecânica quebra o alimento em pedaços menores, enquanto a digestão química transforma as substâncias do alimento em novas substâncias.", explanation: "Correto! A mecânica é física (mastigar), e a química é molecular (enzimas, ácidos).", points: 40 },
+            { question: "Depois do estômago, para onde o caldo pastoso segue e onde acontece a maior parte da digestão e absorção?", options: ["Para o intestino grosso.", "Para o intestino delgado.", "Para o fígado.", "Para a vesícula biliar.", "Para o pâncreas."], answer: "Para o intestino delgado.", explanation: "Correto! O intestino delgado é o principal local onde a digestão continua e a maioria dos nutrientes é absorvida.", points: 40 },
+            { question: "Qual é a função da bile, produzida pelo fígado e armazenada na vesícula biliar, ao chegar no intestino delgado?", options: ["Absorver toda a água dos alimentos.", "Quebrar as gorduras em pedaços menores, facilitando a digestão e absorção.", "Transformar carboidratos em proteínas.", "Criar novos alimentos para o corpo.", "Acelerar os movimentos peristálticos."], answer: "Quebrar as gorduras em pedaços menores, facilitando a digestão e absorção.", explanation: "Correto! A bile age como um 'detergente' para as gorduras, tornando-as mais fáceis de serem digeridas e aproveitadas pelo corpo.", points: 40 },
+            { question: "O intestino delgado possui muitas dobras internas. Para que servem essas dobras?", options: ["Para diminuir o espaço ocupado pelo intestino.", "Para aumentar a capacidade de absorção dos nutrientes dos alimentos.", "Para esconder as bactérias da flora intestinal.", "Para facilitar a eliminação dos resíduos.", "Para segurar o alimento por mais tempo no intestino."], answer: "Para aumentar a capacidade de absorção dos nutrientes dos alimentos.", explanation: "Correto! Mais dobras significam mais área para o corpo conseguir absorver todos os nutrientes essenciais.", points: 40 },
+            { question: "O que são os neurônios localizados no intestino, às vezes chamados de 'segundo cérebro' ou sistema nervoso entérico?", options: ["Eles são responsáveis por nos fazer sentir dor quando comemos demais.", "Eles controlam a digestão dos alimentos, os movimentos peristálticos, a secreção de glândulas e a absorção de nutrientes.", "Eles nos ajudam a lembrar o que comemos no dia anterior.", "Eles produzem a saliva e o ácido gástrico.", "Eles são as células que identificam sabores como os da língua."], answer: "Eles controlam a digestão dos alimentos, os movimentos peristálticos, a secreção de glândulas e a absorção de nutrientes.", explanation: "Correto! É como um cérebro próprio para o sistema digestório, garantindo que tudo funcione bem de forma autônoma.", points: 40 },
+            { question: "As células enteroendócrinas, que funcionam como um 'paladar fora da língua', têm uma função importante no intestino. Qual é essa função?", options: ["Sentir o sabor doce ou salgado da comida.", "Ajudar a produzir movimentos peristálticos fortes.", "Identificar substâncias químicas dos alimentos e enviar informações ao sistema nervoso, para proteger o corpo de algo ruim.", "Acelerar a absorção de todos os nutrientes para o sangue.", "Produzir o esmalte dos dentes."], answer: "Identificar substâncias químicas dos alimentos e enviar informações ao sistema nervoso, para proteger o corpo de algo ruim.", explanation: "Correto! Elas detectam se algo pode fazer mal e o corpo reage para eliminar isso, por exemplo, causando diarreia.", points: 40 },
+            { question: "Se as células enteroendócrinas identificam algo que pode fazer mal no intestino, o que o sistema nervoso pode fazer para proteger o corpo?", options: ["Fazer o corpo dormir profundamente para economizar energia.", "Acelerar o peristaltismo e aumentar a secreção, podendo causar diarreia para eliminar o alimento ruim.", "Diminuir a absorção de todos os nutrientes.", "Fazer a pessoa sentir muita fome.", "Fazer os dentes doerem."], answer: "Acelerar o peristaltismo e aumentar a secreção, podendo causar diarreia para eliminar o alimento ruim.", explanation: "Correto! É uma forma rápida de o corpo se livrar de algo tóxico ou estragado, para não prejudicar a saúde.", points: 40 },
+            { question: "Após a absorção dos nutrientes no intestino delgado, o que sobra e passa para a etapa da eliminação?", options: ["Apenas as gorduras e proteínas.", "A água e as fibras alimentares que não foram digeridas.", "O ácido gástrico e as enzimas.", "Os nutrientes que serão transportados pelo sangue.", "As cáries dos dentes."], answer: "A água e as fibras alimentares que não foram digeridas.", explanation: "Correto! A água residual e as fibras são o que o corpo não consegue usar e precisam ser eliminadas.", points: 40 },
+            { question: "Qual é o principal trabalho do intestino grosso em relação à água?", options: ["Produzir água para o corpo.", "Absorver boa parte da água que restou do resíduo, passando-a para a corrente sanguínea.", "Jogar a água fora rapidamente.", "Misturar a água com os nutrientes.", "Guardar a água para ser usada depois."], answer: "Absorver boa parte da água que restou do resíduo, passando-a para a corrente sanguínea.", explanation: "Correto! Isso ajuda a evitar a desidratação e a formar as fezes com a consistência certa.", points: 40 },
+            { question: "O que compõe as fezes que são eliminadas do corpo?", options: ["Apenas água pura.", "Nutrientes essenciais para o corpo.", "Restos alimentares (o que não foi digerido) e a água que não foi absorvida pelo intestino grosso.", "Somente o ácido gástrico.", "Microrganismos da flora intestinal que causam doenças."], answer: "Restos alimentares (o que não foi digerido) e a água que não foi absorvida pelo intestino grosso.", explanation: "Correto! As fezes são formadas pelo que o corpo não aproveitou e precisa descartar.", points: 50 },
+            { question: "Por que as fibras alimentares, presentes em alimentos vegetais, são importantes para o nosso corpo, mesmo não sendo digeridas?", options: ["Para dar energia rapidamente.", "Para dar consistência e forma às fezes e ajudar a movimentá-las para fora do corpo.", "Para produzir o suco gástrico no estômago.", "Para absorver todos os nutrientes no intestino delgado.", "Para criar novas células no sangue."], answer: "Para dar consistência e forma às fezes e ajudar a movimentá-las para fora do corpo.", explanation: "Correto! Elas são como uma 'vassoura' que ajuda o intestino a funcionar bem e evita a prisão de ventre.", points: 50 },
+            { question: "O que é a flora intestinal e qual sua importância?", options: ["É um tipo de flor que nasce no intestino.", "É um conjunto de muitos tipos de microrganismos (principalmente bactérias) que ajudam na digestão e protegem o organismo.", "É a parte do intestino que absorve a água.", "É o revestimento do estômago que produz o ácido.", "É o nome dos movimentos peristálticos."], answer: "É um conjunto de muitos tipos de microrganismos (principalmente bactérias) que ajudam na digestão e protegem o organismo.", explanation: "Correto! Uma flora intestinal saudável é fundamental para nossa digestão e para nos proteger de doenças.", points: 50 },
+            { question: "Sabendo da importância da flora intestinal, o que podemos fazer para mantê-la saudável?", options: ["Comer apenas alimentos processados e doces.", "Ignorar a importância de beber água.", "Ter uma alimentação equilibrada e rica em fibras, pois elas ajudam esses microrganismos.", "Tomar antibióticos sem necessidade.", "Ficar sem comer por longos períodos."], answer: "Ter uma alimentação equilibrada e rica em fibras, pois elas ajudam esses microrganismos.", explanation: "Correto! Alimentos saudáveis e fibras são combustíveis para uma flora intestinal feliz e forte.", points: 50 },
+            { question: "O intestino de um adulto é dividido em quantas partes principais?", options: ["Em cinco partes.", "Em duas partes: o intestino delgado e o intestino grosso.", "Em três partes: delgado, médio e grosso.", "Em dez partes pequenas.", "Não é dividido, é um tubo único e liso."], answer: "Em duas partes: o intestino delgado e o intestino grosso.", explanation: "Correto! São as duas seções principais onde a digestão e absorção terminam.", points: 50 },
+            { question: "O intestino delgado é maior em comprimento do que o intestino grosso. Qual a outra diferença importante entre eles, mencionada nas fontes?", options: ["O intestino grosso é mais longo no comprimento.", "O intestino delgado é menor em diâmetro.", "Ambos têm o mesmo comprimento e diâmetro.", "O intestino grosso é mais fino em diâmetro.", "O intestino delgado é menor em comprimento."], answer: "O intestino delgado é menor em diâmetro.", explanation: "Correto! O intestino delgado é mais comprido, mas tem um diâmetro menor, ou seja, é mais fino.", points: 50 },
+            { question: "A comida viaja pelo intestino delgado por cerca de horas, e os processos no intestino grosso podem demorar 30 horas. O que isso nos mostra?", options: ["Que a digestão é um processo muito rápido.", "Que a maior parte do tempo da jornada da comida é gasta nos intestinos.", "Que o estômago é o lugar onde a comida fica mais tempo.", "Que não importa quanto tempo a comida fica no corpo.", "Que é melhor comer muito rápido para a comida sair logo."], answer: "Que a maior parte do tempo da jornada da comida é gasta nos intestinos.", explanation: "Correto! A comida passa a maior parte de sua jornada nesses longos tubos para que todos os nutrientes sejam bem aproveitados.", points: 50 },
+            { question: "As fontes mostram que o corpo humano funciona de forma integrada. Qual das opções melhor descreve essa integração com o sistema digestório?", options: ["O sistema circulatório apenas transporta oxigênio, e o respiratório apenas o dióxido de carbono.", "O sangue, além de levar nutrientes absorvidos pelo intestino, transporta gás oxigênio obtido pelo sistema respiratório para todo o corpo.", "Os neurônios do intestino não têm nenhuma ligação com o cérebro principal.", "O fígado e o pâncreas só liberam substâncias quando o corpo está doente.", "A boca e o ânus são os únicos órgãos importantes do sistema digestório."], answer: "O sangue, além de levar nutrientes absorvidos pelo intestino, transporta gás oxigênio obtido pelo sistema respiratório para todo o corpo.", explanation: "Correto! Isso mostra como diferentes sistemas, como o digestório, circulatório e respiratório, colaboram para a nossa saúde e funcionamento.", points: 50 },
+            { question: "O sistema digestório é formado por um longo tubo e por algumas glândulas anexas. O que são essas glândulas anexas?", options: ["Partes do corpo que fazem o alimento se mover.", "Partes do corpo que produzem substâncias que auxiliam na digestão, mas não fazem parte do tubo por onde passa o alimento.", "Pequenos sacos que armazenam o alimento não digerido.", "Os dentes e a língua.", "Os órgãos que absorvem os nutrientes."], answer: "Partes do corpo que produzem substâncias que auxiliam na digestão, mas não fazem parte do tubo por onde passa o alimento.", explanation: "Correto! Fígado, pâncreas e vesícula biliar são exemplos de glândulas anexas que produzem líquidos importantes para a digestão.", points: 50 },
+            { question: "Para viver uma vida saudável e ativa, qual a importância da 'jornada incrível' que o alimento faz dentro do nosso corpo?", options: ["A jornada é interessante, mas não fundamental para a saúde.", "É essencial para que o corpo obtenha os nutrientes e a energia necessários para funcionar e se manter saudável.", "Serve apenas para eliminar o que não precisamos.", "Ajuda a aumentar o tamanho do nosso corpo rapidamente.", "É importante só quando estamos praticando esportes."], answer: "É essencial para que o corpo obtenha os nutrientes e a energia necessários para funcionar e se manter saudável.", explanation: "Correto! Sem uma digestão eficiente e a absorção correta dos nutrientes, nosso corpo não teria a energia e os materiais para viver e crescer.", points: 50 },
+        ];
+
+        // --- FUNÇÕES GERAIS E DE TELA ---
+        function showScreen(screenToShow) {
+            document.querySelectorAll('.screen').forEach(screen => screen.classList.add('hidden'));
+            screenToShow.classList.remove('hidden');
+        }
+
+        function toggleButtonLoader(button, show) {
+            const buttonText = button.querySelector('.button-text');
+            const loader = button.querySelector('.loader');
+            if (buttonText && loader) {
+                buttonText.style.display = show ? 'none' : 'inline';
+                loader.style.display = show ? 'inline-block' : 'none';
+            }
+            button.disabled = show;
+        }
+
+        async function callAppsScript(action, data) {
+            try {
+                const response = await fetch(APPS_SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'cors',
+                    redirect: 'follow',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8', },
+                    body: JSON.stringify({ action, ...data })
+                });
+                if (!response.ok) { throw new Error(`HTTP error! status: ${response.status}`); }
+                return await response.json();
+            } catch (error) {
+                console.error("Erro ao contatar o Apps Script:", error);
+                return { status: 'error', message: 'Falha de comunicação. Verifique a publicação do script e sua conexão.' };
+            }
+        }
+        
+        function capitalizeName(name) {
+            return name.toLowerCase().split(' ').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
+        }
+
+        function handleSuccessfulLogin(userData) {
+            const firstName = userData.name.split(' ')[0];
+            loggedInUser = { ...userData, firstName };
+            sessionStorage.setItem('loggedInUser', JSON.stringify(loggedInUser));
+            playerFirstNameEl.textContent = firstName;
+            showScreen(videoScreen);
+        }
+
+        // --- LÓGICA DE LOGIN E CADASTRO ---
+        loginButton.addEventListener('click', async () => {
+            const code = loginCodeInput.value.trim();
+            const password = loginPasswordInput.value.trim();
+            loginMessage.textContent = '';
+            if (!code || !password) {
+                loginMessage.textContent = 'Preencha o código e a senha.';
+                return;
+            }
+            toggleButtonLoader(loginButton, true);
+            const result = await callAppsScript('login', { code, password });
+            toggleButtonLoader(loginButton, false);
+            if (result.status === 'success') {
+                handleSuccessfulLogin({ name: result.name, code: code, turma: result.turma });
+            } else if (result.status === 'not_found') {
+                loginForm.classList.add('hidden');
+                registerForm.classList.remove('hidden');
+                registerCodeInput.value = code;
+                registerCodeInput.removeAttribute('readonly');
+            } else {
+                loginMessage.textContent = result.message || 'Ocorreu um erro.';
+            }
+        });
+        
+        goToRegisterButton.addEventListener('click', () => {
+            loginForm.classList.add('hidden');
+            registerForm.classList.remove('hidden');
+            loginMessage.textContent = '';
+            registerCodeInput.removeAttribute('readonly');
+            registerCodeInput.value = '';
+        });
+
+        registerButton.addEventListener('click', async () => {
+            const rawName = registerNameInput.value.trim();
+            const turma = registerClassInput.value;
+            const code = registerCodeInput.value.trim();
+            const password = registerPasswordInput.value.trim();
+            registerMessage.textContent = '';
+            if (!rawName || !turma || !code || !password) {
+                registerMessage.textContent = 'Todos os campos são obrigatórios.';
+                return;
+            }
+            const name = capitalizeName(rawName);
+            toggleButtonLoader(registerButton, true);
+            const data = { name, turma, code, password };
+            const result = await callAppsScript('register', data);
+            toggleButtonLoader(registerButton, false);
+            if (result.status === 'success') {
+                handleSuccessfulLogin({ name: name, code: code, turma: turma });
+            } else {
+                registerMessage.textContent = result.message || 'Ocorreu um erro.';
+            }
+        });
+
+        backToLoginButton.addEventListener('click', () => {
+            registerForm.classList.add('hidden');
+            loginForm.classList.remove('hidden');
+            registerMessage.textContent = '';
+        });
+
+        loginPasswordInput.addEventListener('keydown', (e) => { if(e.key === 'Enter') loginButton.click(); });
+        loginCodeInput.addEventListener('keydown', (e) => { if(e.key === 'Enter') loginButton.click(); });
+        registerPasswordInput.addEventListener('keydown', (e) => { if(e.key === 'Enter') registerButton.click(); });
+        registerCodeInput.addEventListener('keydown', (e) => { if(e.key === 'Enter') registerButton.click(); });
+        registerNameInput.addEventListener('keydown', (e) => { if(e.key === 'Enter') registerButton.click(); });
+
+        window.addEventListener('load', () => {
+            const user = sessionStorage.getItem('loggedInUser');
+            if (user) {
+                loggedInUser = JSON.parse(user);
+                playerFirstNameEl.textContent = loggedInUser.firstName;
+                showScreen(videoScreen);
+            } else {
+                showScreen(loginScreen);
+            }
+            updateScoreDisplay();
+        });
+        
+        // --- LÓGICA DO VÍDEO ---
+        let player;
+        let progressCheckInterval;
+        let maxWatchedTime = 0;
+
+        function updateScoreDisplay() {
+            document.querySelectorAll('.score-display').forEach(el => el.textContent = score);
+        }
+        
+        function updateLivesDisplay() {
+            livesContainer.innerHTML = '';
+            for (let i = 0; i < lives; i++) {
+                livesContainer.innerHTML += '<span class="heart">❤️</span>';
+            }
+        }
+
+        function onYouTubeIframeAPIReady() {
+            player = new YT.Player('player', {
+                height: '100%',
+                width: '100%',
+                videoId: 'fLQp6IiwWZc',
+                playerVars: { 'playsinline': 1, 'rel': 0, 'controls': 1 },
+                events: { 'onReady': onPlayerReady, 'onStateChange': onPlayerStateChange }
+            });
+        }
+
+        function onPlayerReady(event) {
+            maxWatchedTime = 0;
+            videoPointsInvalidated = false;
+        }
+
+        function onPlayerStateChange(event) {
+            if (event.data == YT.PlayerState.PLAYING) {
+                clearInterval(progressCheckInterval); 
+                progressCheckInterval = setInterval(() => {
+                    const currentTime = player.getCurrentTime();
+                    const duration = player.getDuration();
+                    const isMuted = player.isMuted();
+                    const playbackRate = player.getPlaybackRate();
+                    const scoreTextEl = videoScreen.querySelector('.score-display').parentElement;
+
+                    if (currentTime > maxWatchedTime + 1.5) {
+                        player.seekTo(maxWatchedTime, true);
+                    } else if (currentTime > maxWatchedTime) {
+                        maxWatchedTime = currentTime;
+                    }
+                    
+                    if (isMuted || playbackRate !== 1) {
+                        videoPointsInvalidated = true;
+                    }
+
+                    if(videoPointsInvalidated) {
+                        score = 0;
+                        scoreTextEl.classList.add('text-red-500');
+                    } else if (duration > 0) {
+                        const potentialScore = (maxWatchedTime / duration) * 1000;
+                        score = Math.floor(potentialScore / 10) * 10;
+                        scoreTextEl.classList.remove('text-red-500');
+                    }
+                    updateScoreDisplay();
+
+                    if ((maxWatchedTime / duration) >= 0.9) {
+                        if (continueBtn.disabled) {
+                            continueBtn.disabled = false;
+                            continueBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                        }
+                    }
+                }, 500);
+            } else {
+                clearInterval(progressCheckInterval);
+            }
+        }
+
+        continueBtn.addEventListener('click', () => {
+            if (!continueBtn.disabled) {
+                showScreen(gameScreen);
+                startGame();
+            }
+        });
+
+        skipVideoBtn.addEventListener('click', () => {
+            score = 0;
+            updateScoreDisplay();
+            showScreen(gameScreen);
+            startGame();
+        });
+
+        // --- LÓGICA DO QUIZ ---
+        function updateTimerDisplay(seconds) {
+            const minutes = Math.floor(seconds / 60);
+            const remainingSeconds = seconds % 60;
+            const formattedTime = `${String(minutes).padStart(2, '0')}:${String(remainingSeconds).padStart(2, '0')}`;
+            timerDisplay.textContent = formattedTime;
+        }
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function startGame() {
+            player.stopVideo();
+            lives = 5;
+            currentQuestionIndex = 0;
+            shuffledQuestions = shuffleArray([...questions]);
+            startTime = new Date();
+            updateLivesDisplay();
+            updateScoreDisplay();
+            
+            // Iniciar timer
+            clearInterval(timerInterval);
+            let timeLeft = 150; // 2 minutos e 30 segundos
+            updateTimerDisplay(timeLeft);
+            timerInterval = setInterval(() => {
+                if (!isFeedbackVisible) { // Pausa o timer se o feedback estiver visível
+                    timeLeft--;
+                    updateTimerDisplay(timeLeft);
+                    if (timeLeft <= 0) {
+                        endGame();
+                    }
+                }
+            }, 1000);
+
+            displayNextQuestion();
+        }
+
+        function displayNextQuestion() {
+            if (currentQuestionIndex >= shuffledQuestions.length) {
+                currentQuestionIndex = 0;
+                shuffledQuestions = shuffleArray([...questions]);
+            }
+
+            const currentQuestion = shuffledQuestions[currentQuestionIndex];
+            questionContainer.textContent = currentQuestion.question;
+            optionsContainer.innerHTML = '';
+
+            const shuffledOptions = shuffleArray([...currentQuestion.options]);
+
+            shuffledOptions.forEach(option => {
+                const button = document.createElement('button');
+                button.textContent = option;
+                button.classList.add('option-button', 'w-full', 'bg-white', 'text-sky-700', 'text-lg', 'sm:text-xl', 'font-bold', 'py-4', 'px-2', 'rounded-xl', 'shadow-lg', 'border-b-8', 'border-sky-300', 'hover:border-sky-400');
+                button.addEventListener('click', handleAnswer);
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        function handleAnswer(e) {
+            const selectedOption = e.target.textContent;
+            const currentQuestion = shuffledQuestions[currentQuestionIndex];
+            const correctAnswer = currentQuestion.answer;
+            const explanation = currentQuestion.explanation;
+
+            optionsContainer.querySelectorAll('button').forEach(btn => btn.disabled = true);
+
+            if (selectedOption === correctAnswer) {
+                score += currentQuestion.points; // Adiciona a pontuação dinâmica
+                showFeedback(`+${currentQuestion.points} Pontos! 🎉`, explanation, true);
+                e.target.classList.remove('bg-white', 'border-sky-300');
+                e.target.classList.add('bg-green-400', 'border-green-600', 'text-white');
+            } else {
+                lives--;
+                const wrongFeedbackMsg = `Ops! A resposta certa é "${correctAnswer}".`;
+                showFeedback(wrongFeedbackMsg, explanation, false);
+                e.target.classList.remove('bg-white', 'border-sky-300');
+                e.target.classList.add('bg-red-400', 'border-red-600', 'text-white');
+                 if (lives <= 0) {
+                    setTimeout(endGame, 5100);
+                    updateLivesDisplay();
+                    return;
+                }
+            }
+            
+            updateScoreDisplay();
+            updateLivesDisplay();
+            currentQuestionIndex++;
+            
+            setTimeout(displayNextQuestion, 5100);
+        }
+
+        function showFeedback(message, explanation, isCorrect) {
+            isFeedbackVisible = true; // Pausa o timer
+            feedbackEl.innerHTML = `<strong class="block text-3xl">${message}</strong><span class="text-xl mt-2 block">${explanation}</span>`;
+            feedbackEl.className = `fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 p-6 sm:p-8 rounded-2xl text-white font-bold shadow-2xl opacity-0 pointer-events-none w-11/12 max-w-sm text-center ${isCorrect ? 'bg-green-500' : 'bg-red-500'}`;
+            feedbackEl.classList.remove('opacity-0');
+            feedbackEl.style.transform = 'translate(-50%, -50%) scale(1)';
+            setTimeout(() => {
+                feedbackEl.style.transform = 'translate(-50%, -50%) scale(0.5)';
+                feedbackEl.classList.add('opacity-0');
+                isFeedbackVisible = false; // Retoma o timer
+            }, 5000);
+        }
+        
+        function getMotivationalMessage(finalScore) {
+            if (finalScore >= 3000) {
+                return "Excelente, " + loggedInUser.firstName + "! Você domina a ciência! 🏆";
+            } else if (finalScore >= 1500) {
+                return "Muito bem, " + loggedInUser.firstName + "! Continue praticando para ficar ainda melhor. 👍";
+            } else {
+                return "Não desista, " + loggedInUser.firstName + "! Cada tentativa é um passo para aprender mais. ✨";
+            }
+        }
+        
+        // --- LÓGICA DE FIM DE JOGO E RANKING ---
+        function resetGame() {
+            // Reseta as variáveis de estado do jogo
+            score = 0;
+            lives = 5;
+            currentQuestionIndex = 0;
+            videoPointsInvalidated = false;
+            maxWatchedTime = 0;
+            startTime = null;
+            isFeedbackVisible = false;
+
+            // Para o cronômetro
+            clearInterval(timerInterval);
+            timerInterval = null;
+
+            // Reseta a interface do usuário
+            updateScoreDisplay();
+            
+            // Reseta o player de vídeo, se ele já foi inicializado
+            if (player && typeof player.seekTo === 'function') {
+                player.seekTo(0, true);
+                player.stopVideo();
+            }
+            
+            // Reseta o botão e a pontuação da tela de vídeo
+            continueBtn.disabled = true;
+            continueBtn.classList.add('opacity-50', 'cursor-not-allowed');
+            videoScreen.querySelector('.score-display').parentElement.classList.remove('text-red-500');
+
+            // Volta para a tela de vídeo para um novo começo
+            showScreen(videoScreen);
+        }
+
+        async function endGame() {
+            clearInterval(timerInterval); // Para o cronômetro
+
+            const bonus = lives > 0 ? lives * 100 : 0;
+            if (bonus > 0) {
+                bonusMessageEl.textContent = `+${bonus} pontos de bônus por ${lives} vida(s) restante(s)!`;
+            } else {
+                bonusMessageEl.textContent = '';
+            }
+            score += bonus;
+
+            const endTime = new Date();
+            const timeSpent = Math.round((endTime - startTime) / 1000);
+            
+            showScreen(endScreen);
+            endScreenContent.classList.remove('hidden');
+            playAgainButton.classList.remove('hidden');
+            backFromRankingButton.classList.add('hidden');
+            document.getElementById('final-score').textContent = score;
+            document.getElementById('final-time').textContent = `${timeSpent}s`;
+            finalMessageEl.textContent = getMotivationalMessage(score);
+            
+            const result = await callAppsScript('saveScoreAndGetRanking', { 
+                fullName: loggedInUser.name, 
+                turma: loggedInUser.turma, 
+                score: score, 
+                time: timeSpent,
+                nomeDoJogo: NOME_DESTE_JOGO,
+                code: loggedInUser.code
+            });
+            
+            if (result.status === 'success') {
+                populateRankingTable(result.ranking);
+            } else {
+                document.getElementById('ranking-body').innerHTML = `<tr><td colspan="4" class="p-4 text-center text-red-500">${result.message}</td></tr>`;
+            }
+        }
+        
+        async function displayRanking() {
+            showScreen(endScreen);
+            endScreenContent.classList.add('hidden');
+            playAgainButton.classList.add('hidden');
+            backFromRankingButton.classList.remove('hidden');
+
+            const result = await callAppsScript('getRanking', { nomeDoJogo: NOME_DESTE_JOGO });
+            if (result.status === 'success') {
+                populateRankingTable(result.ranking);
+            } else {
+                document.getElementById('ranking-body').innerHTML = `<tr><td colspan="4" class="p-4 text-center text-red-500">${result.message}</td></tr>`;
+            }
+        }
+
+        viewRankingButton.addEventListener('click', displayRanking);
+        
+        backFromRankingButton.addEventListener('click', () => {
+            showScreen(loginScreen);
+        });
+
+        function populateRankingTable(ranking) {
+            const tbody = document.getElementById('ranking-body');
+            tbody.innerHTML = '';
+            if(ranking.length === 0){
+                tbody.innerHTML = `<tr><td colspan="4" class="p-4 text-center">Ainda não há pontuações. Seja o primeiro!</td></tr>`;
+                return;
+            }
+            ranking.forEach((entry, index) => {
+                const isCurrentUser = loggedInUser && entry.code === loggedInUser.code;
+                const row = `
+                    <tr class="border-b border-sky-100 ${isCurrentUser ? 'bg-yellow-200' : ''}">
+                        <td class="p-2 font-bold">${index + 1}</td>
+                        <td class="p-2">${entry.name}</td>
+                        <td class="p-2">${entry.score}</td>
+                        <td class="p-2">${entry.turma}</td>
+                    </tr>
+                `;
+                tbody.innerHTML += row;
+            });
+        }
+
+        playAgainButton.addEventListener('click', resetGame);
+
+    </script>
+</body>
+</html>
